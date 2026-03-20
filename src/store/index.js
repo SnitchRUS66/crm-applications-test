@@ -1,5 +1,6 @@
 import Vue from 'vue'
 import Vuex from 'vuex'
+import { getField, updateField } from 'vuex-map-fields'
 import applicationsApi from '@/api/applicationsApi'
 
 Vue.use(Vuex)
@@ -9,8 +10,26 @@ export default new Vuex.Store({
     applications: [],
     applicationsIsLoading: false,
     applicationsLoadingError: null,
+    applicationsSearchQuery: '',
+  },
+  getters: {
+    getField,
+    filteredApplications(state) {
+      const query = (state.applicationsSearchQuery || '').trim().toLowerCase()
+      const list = state.applications || []
+
+      if (!query) return list
+
+      return list.filter((a) => {
+        const name = String(a.partnerName || '').toLowerCase()
+        const city = String(a.city || '').toLowerCase()
+
+        return name.includes(query) || city.includes(query)
+      })
+    },
   },
   mutations: {
+    updateField,
     SET_APPLICATIONS(state, list) {
       state.applications = Array.isArray(list) ? list : []
     },

@@ -12,6 +12,7 @@
           Обновить
         </button>
       </div>
+      <ApplicationsFilter />
       <ApplicationsTable class="mt-3" />
     </div>
   </div>
@@ -19,11 +20,15 @@
 
 <script>
 import { mapState, mapActions } from 'vuex'
+import ApplicationsFilter from '@/components/ApplicationsFilter.vue'
 import ApplicationsTable from '@/components/ApplicationsTable.vue'
 
 export default {
   name: 'App',
-  components: { ApplicationsTable },
+  components: {
+    ApplicationsFilter,
+    ApplicationsTable
+  },
   computed: {
     ...mapState(['applicationsIsLoading']),
   },

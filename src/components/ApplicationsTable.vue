@@ -20,8 +20,25 @@
             <th>Дата создания</th>
           </tr>
         </thead>
-        <tbody>
-          <tr v-for="row in applications" :key="row.id">
+
+        <tbody v-if="applications.length === 0">
+          <tr>
+            <td class="text-center text-muted py-4" colspan="5">
+              Нет заявок
+            </td>
+          </tr>
+        </tbody>
+
+        <tbody v-else-if="filteredApplications.length === 0">
+          <tr>
+            <td class="text-center text-muted py-4" colspan="5">
+              Ничего не найдено по текущему поиску
+            </td>
+          </tr>
+        </tbody>
+
+        <tbody v-else>
+          <tr v-for="row in filteredApplications" :key="row.id">
             <td class="text-muted text-nowrap">{{ row.id }}</td>
             <td>{{ row.partnerName }}</td>
             <td>{{ row.city }}</td>
@@ -42,7 +59,7 @@
 </template>
 
 <script>
-import { mapState } from 'vuex'
+import { mapState, mapGetters } from 'vuex'
 import formatDate from '@/utils/formatDate'
 
 export default {
@@ -65,6 +82,7 @@ export default {
       'applicationsIsLoading',
       'applicationsLoadingError',
     ]),
+    ...mapGetters(['filteredApplications']),
   },
 }
 </script>
