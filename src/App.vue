@@ -4,12 +4,12 @@
       <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
         <h1 class="h4 mb-0">Заявки партнёров</h1>
         <button
-          class="btn btn-primary btn-sm"
+          class="btn btn-sm p-0"
           :disabled="applicationsIsLoading"
           title="Обновить"
           @click="onRefreshClick"
         >
-          Обновить
+          🔄
         </button>
       </div>
       <ApplicationsFilter />

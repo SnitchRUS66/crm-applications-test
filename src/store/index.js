@@ -116,13 +116,23 @@ export default new Vuex.Store({
       state.applicationsPageSize = ps === 5 || ps === 10 ? ps : 10
       state.applicationsPage = 1
     },
+    UPDATE_APPLICATION(state, item) {
+      if (!item || item.id == null) return
+
+      const id = Number(item.id)
+      const application = state.applications.find((a) => a.id === id)
+
+      if (!application) return
+
+      Object.assign(application, item)
+    },
   },
   actions: {
     async fetchApplications({ commit }) {
       commit('SET_APPLICATIONS_LOADING_ERROR', null)
       commit('SET_APPLICATIONS_IS_LOADING', true)
       try {
-        const { data } = await applicationsApi.get()
+        const { data } = await applicationsApi.get('')
 
         commit('SET_APPLICATIONS', data)
         commit('SET_APPLICATIONS_PAGE', 1)
@@ -138,6 +148,17 @@ export default new Vuex.Store({
       } finally {
         commit('SET_APPLICATIONS_IS_LOADING', false)
       }
+    },
+    async saveApplication({ commit }, payload) {
+      const { data, status } = await applicationsApi.post('', payload)
+
+      if (status !== 200) {
+        throw new Error(data?.message || 'Не удалось сохранить заявку')
+      }
+
+      commit('UPDATE_APPLICATION', data)
+
+      return data
     },
   },
 })
