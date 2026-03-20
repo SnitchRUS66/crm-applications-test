@@ -11,7 +11,10 @@ export default new Vuex.Store({
     applicationsIsLoading: false,
     applicationsLoadingError: null,
     applicationsSearchQuery: '',
+    /* '' | 'новая' | 'в работе' | 'одобрена' | 'отклонена' */
     applicationsStatusFilter: '',
+    /* '' | 'dateDesc' | 'dateAsc' | 'nameAsc' | 'nameDesc' */
+    applicationsSortMode: '',
   },
   getters: {
     getField,
@@ -37,7 +40,40 @@ export default new Vuex.Store({
         list = list.filter((a) => String(a.status || '') === status)
       }
 
-      return list
+      // Сортировка
+      const sortMode = state.applicationsSortMode
+
+      if (!sortMode) return list
+
+      const sortedList = [...list]
+
+      sortedList.sort((a, b) => {
+        if (sortMode === 'dateDesc' || sortMode === 'dateAsc') {
+          const ta = new Date(a.createdAt).getTime()
+          const tb = new Date(b.createdAt).getTime()
+          const da = Number.isNaN(ta) ? 0 : ta
+          const db = Number.isNaN(tb) ? 0 : tb
+          let cmp = da - db
+
+          if (sortMode === 'dateDesc') cmp = -cmp
+
+          return cmp
+        }
+
+        if (sortMode === 'nameAsc' || sortMode === 'nameDesc') {
+          const na = String(a.partnerName || '')
+          const nb = String(b.partnerName || '')
+          let cmp = na.localeCompare(nb, 'ru', { sensitivity: 'base' })
+
+          if (sortMode === 'nameDesc') cmp = -cmp
+
+          return cmp
+        }
+
+        return 0
+      })
+
+      return sortedList
     },
   },
   mutations: {
