@@ -15,9 +15,27 @@ export default new Vuex.Store({
     applicationsStatusFilter: '',
     /* '' | 'dateDesc' | 'dateAsc' | 'nameAsc' | 'nameDesc' */
     applicationsSortMode: '',
+    applicationsPage: 1,
+    applicationsPageSize: 10,
   },
   getters: {
     getField,
+    filteredApplicationsPageSlice(state, getters) {
+      const list = getters.filteredApplications
+      const totalRows = list.length
+      const pageSize = Math.max(1, Number(state.applicationsPageSize) || 10)
+      const totalPages = Math.max(1, Math.ceil(totalRows / pageSize))
+      const page = Math.min(Math.max(1, state.applicationsPage), totalPages)
+      const startIndex = (page - 1) * pageSize
+
+      return {
+        rows: list.slice(startIndex, startIndex + pageSize),
+        page,
+        pageSize,
+        totalRows,
+        totalPages,
+      }
+    },
     filteredApplications(state) {
       let list = state.applications || []
 
@@ -87,6 +105,17 @@ export default new Vuex.Store({
     SET_APPLICATIONS_LOADING_ERROR(state, message) {
       state.applicationsLoadingError = message == null ? null : String(message)
     },
+    SET_APPLICATIONS_PAGE(state, value) {
+      const p = parseInt(value, 10)
+
+      state.applicationsPage = Number.isNaN(p) || p < 1 ? 1 : p
+    },
+    SET_APPLICATIONS_PAGE_SIZE(state, value) {
+      const ps = parseInt(value, 10)
+
+      state.applicationsPageSize = ps === 5 || ps === 10 ? ps : 10
+      state.applicationsPage = 1
+    },
   },
   actions: {
     async fetchApplications({ commit }) {
@@ -96,6 +125,7 @@ export default new Vuex.Store({
         const { data } = await applicationsApi.get()
 
         commit('SET_APPLICATIONS', data)
+        commit('SET_APPLICATIONS_PAGE', 1)
       } catch (e) {
         const message =
           e.response?.data?.message ||
@@ -104,6 +134,7 @@ export default new Vuex.Store({
 
         commit('SET_APPLICATIONS_LOADING_ERROR', message)
         commit('SET_APPLICATIONS', [])
+        commit('SET_APPLICATIONS_PAGE', 1)
       } finally {
         commit('SET_APPLICATIONS_IS_LOADING', false)
       }
