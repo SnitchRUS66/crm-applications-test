@@ -11,21 +11,33 @@ export default new Vuex.Store({
     applicationsIsLoading: false,
     applicationsLoadingError: null,
     applicationsSearchQuery: '',
+    applicationsStatusFilter: '',
   },
   getters: {
     getField,
     filteredApplications(state) {
+      let list = state.applications || []
+
+      // Поиск по строке
       const query = (state.applicationsSearchQuery || '').trim().toLowerCase()
-      const list = state.applications || []
 
-      if (!query) return list
+      if (query) {
+        list = list.filter((a) => {
+          const name = String(a.partnerName || '').toLowerCase()
+          const city = String(a.city || '').toLowerCase()
 
-      return list.filter((a) => {
-        const name = String(a.partnerName || '').toLowerCase()
-        const city = String(a.city || '').toLowerCase()
+          return name.includes(query) || city.includes(query)
+        })
+      }
 
-        return name.includes(query) || city.includes(query)
-      })
+      // Фильтр по статусу
+      const status = (state.applicationsStatusFilter || '').trim()
+
+      if (status) {
+        list = list.filter((a) => String(a.status || '') === status)
+      }
+
+      return list
     },
   },
   mutations: {

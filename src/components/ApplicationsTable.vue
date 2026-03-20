@@ -32,7 +32,7 @@
         <tbody v-else-if="filteredApplications.length === 0">
           <tr>
             <td class="text-center text-muted py-4" colspan="5">
-              Ничего не найдено по текущему поиску
+              Ничего не найдено по текущим условиям
             </td>
           </tr>
         </tbody>
